@@ -29,8 +29,8 @@ export function MealSection({ title, entries, onDelete }) {
         <div className="rounded-3xl border border-line bg-ink/40 p-4 text-sm text-nord4/65">Nothing logged yet.</div>
       ) : (
         entries.map((entry) => (
-          <div key={entry.id} className="flex items-start justify-between gap-4 rounded-3xl border border-line bg-ink/50 p-4">
-            <div>
+          <div key={entry.id} className="flex items-start justify-between gap-3 rounded-3xl border border-line bg-ink/50 p-3 sm:gap-4 sm:p-4">
+            <div className="min-w-0">
               <p className="font-medium text-nord6">{entry.food_name || entry.custom_name}</p>
               <p className="mt-1 text-sm text-nord4/65">
                 {entry.serving_amount && Number(entry.serving_amount) !== 1 ? `${entry.serving_amount} servings · ` : ''}
@@ -39,7 +39,7 @@ export function MealSection({ title, entries, onDelete }) {
               {entry.serving_size ? <p className="mt-1 text-xs text-nord4/50">Base serving: {entry.serving_size}</p> : null}
               {entry.notes ? <p className="mt-2 text-xs text-nord4/50">{entry.notes}</p> : null}
             </div>
-            <button type="button" onClick={() => onDelete(entry.id)} className="rounded-2xl border border-line p-2 text-nord4/65 hover:text-rose" aria-label={`Delete ${entry.food_name || entry.custom_name}`}>
+            <button type="button" onClick={() => onDelete(entry.id)} className="shrink-0 rounded-2xl border border-line p-2.5 text-nord4/65 hover:text-rose" aria-label={`Delete ${entry.food_name || entry.custom_name}`}>
               <Trash2 className="h-4 w-4" />
             </button>
           </div>

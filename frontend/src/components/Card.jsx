@@ -4,7 +4,7 @@ export function Card({ className, children }) {
   return (
     <div
       className={clsx(
-        'rounded-4xl border border-line bg-panel p-4 shadow-panel ',
+        'min-w-0 rounded-3xl border border-line bg-panel p-3 shadow-panel sm:rounded-4xl sm:p-4',
         className
       )}
     >

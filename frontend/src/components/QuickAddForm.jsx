@@ -128,13 +128,13 @@ export function QuickAddForm({ foods, frequentFoods = [], onCreateFood, onLogEnt
             <Utensils className="h-4 w-4" />
             Fast picks
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex snap-x gap-2 overflow-x-auto pb-2 [-webkit-overflow-scrolling:touch]">
             {frequentFoods.slice(0, 8).map((food) => (
               <button
                 key={food.id}
                 type="button"
                 onClick={() => chooseFood(food)}
-                className="shrink-0 rounded-full border border-line bg-panel-2 px-3 py-2 text-sm text-nord5 transition hover:border-frost2 hover:text-nord6"
+                className="max-w-[72vw] shrink-0 snap-start truncate rounded-full border border-line bg-panel-2 px-3 py-2 text-sm text-nord5 transition hover:border-frost2 hover:text-nord6"
               >
                 {food.name}
               </button>
@@ -145,16 +145,16 @@ export function QuickAddForm({ foods, frequentFoods = [], onCreateFood, onLogEnt
 
       <div className="flex items-center gap-2 rounded-3xl border border-line bg-ink/60 px-4 py-3">
         <Search className="h-4 w-4 text-nord4/65" />
-        <input className="w-full bg-transparent text-sm text-nord6 outline-none placeholder:text-nord4/50" placeholder="Search foods or choose manual entry" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="w-full bg-transparent text-base text-nord6 outline-none placeholder:text-nord4/50" placeholder="Search foods or choose manual entry" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-4 gap-2 overflow-x-auto pb-1 max-[430px]:flex max-[430px]:snap-x max-[430px]:[-webkit-overflow-scrolling:touch]">
         {mealOptions.map((meal) => (
           <button
             key={meal.value}
             type="button"
             onClick={() => setMealType(meal.value)}
-            className={`rounded-2xl px-3 py-3 text-sm font-medium transition ${mealType === meal.value ? 'bg-frost2 text-nord0' : 'bg-panel-2 text-nord4 hover:text-nord6'}`}
+            className={`min-w-[6.5rem] snap-start rounded-2xl px-3 py-3 text-sm font-medium transition ${mealType === meal.value ? 'bg-frost2 text-nord0' : 'bg-panel-2 text-nord4 hover:text-nord6'}`}
           >
             {meal.label}
           </button>
@@ -162,14 +162,14 @@ export function QuickAddForm({ foods, frequentFoods = [], onCreateFood, onLogEnt
       </div>
 
       <div className="grid gap-3 md:grid-cols-[1fr_9rem]">
-        <select className="w-full rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6" value={selectedFoodId} onChange={(e) => setSelectedFoodId(e.target.value)}>
+        <select className="w-full min-w-0 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-base text-nord6" value={selectedFoodId} onChange={(e) => setSelectedFoodId(e.target.value)}>
           <option value="">Manual entry</option>
           {filteredFoods.map((food) => (
             <option key={food.id} value={food.id}>{food.name}{food.brand ? ` - ${food.brand}` : ''}</option>
           ))}
         </select>
         <input
-          className="rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50"
+          className="rounded-2xl border border-line bg-ink/70 px-4 py-3 text-base text-nord6 placeholder:text-nord4/50"
           inputMode="decimal"
           min="0.1"
           step="0.1"
@@ -189,19 +189,19 @@ export function QuickAddForm({ foods, frequentFoods = [], onCreateFood, onLogEnt
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
-          <input className="col-span-2 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" placeholder="Food name" value={manual.name} onChange={(e) => setManual((prev) => ({ ...prev, name: e.target.value }))} required />
-          <input className="col-span-2 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" placeholder="Serving size, e.g. 1 roti, 1 cup cooked rice, 170g yogurt" value={manual.serving_size} onChange={(e) => setManual((prev) => ({ ...prev, serving_size: e.target.value }))} />
-          <input className="rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Calories / serving" value={manual.calories} onChange={(e) => setManual((prev) => ({ ...prev, calories: e.target.value }))} required />
-          <input className="rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Protein g" value={manual.protein} onChange={(e) => setManual((prev) => ({ ...prev, protein: e.target.value }))} />
-          <input className="rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Carbs g" value={manual.carbs} onChange={(e) => setManual((prev) => ({ ...prev, carbs: e.target.value }))} />
-          <input className="rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Fat g" value={manual.fat} onChange={(e) => setManual((prev) => ({ ...prev, fat: e.target.value }))} />
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+          <input className="col-span-2 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-base text-nord6 placeholder:text-nord4/50" placeholder="Food name" value={manual.name} onChange={(e) => setManual((prev) => ({ ...prev, name: e.target.value }))} required />
+          <input className="col-span-2 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-base text-nord6 placeholder:text-nord4/50" placeholder="Serving size, e.g. 1 roti, 1 cup cooked rice" value={manual.serving_size} onChange={(e) => setManual((prev) => ({ ...prev, serving_size: e.target.value }))} />
+          <input className="rounded-2xl border border-line bg-ink/70 px-3 py-3 text-base text-nord6 placeholder:text-nord4/50 sm:px-4" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Calories" value={manual.calories} onChange={(e) => setManual((prev) => ({ ...prev, calories: e.target.value }))} required />
+          <input className="rounded-2xl border border-line bg-ink/70 px-3 py-3 text-base text-nord6 placeholder:text-nord4/50 sm:px-4" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Protein" value={manual.protein} onChange={(e) => setManual((prev) => ({ ...prev, protein: e.target.value }))} />
+          <input className="rounded-2xl border border-line bg-ink/70 px-3 py-3 text-base text-nord6 placeholder:text-nord4/50 sm:px-4" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Carbs" value={manual.carbs} onChange={(e) => setManual((prev) => ({ ...prev, carbs: e.target.value }))} />
+          <input className="rounded-2xl border border-line bg-ink/70 px-3 py-3 text-base text-nord6 placeholder:text-nord4/50 sm:px-4" inputMode="decimal" type="number" min="0" step="0.1" placeholder="Fat" value={manual.fat} onChange={(e) => setManual((prev) => ({ ...prev, fat: e.target.value }))} />
         </div>
       )}
 
-      <textarea className="min-h-20 w-full rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" placeholder="Optional notes: recipe, portion detail, hunger, workout timing" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <textarea className="min-h-20 w-full rounded-2xl border border-line bg-ink/70 px-4 py-3 text-base text-nord6 placeholder:text-nord4/50" placeholder="Optional notes: recipe, portion detail, hunger, workout timing" value={notes} onChange={(e) => setNotes(e.target.value)} />
 
-      <button disabled={!canSubmit || submitting} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-green px-4 py-3 font-semibold text-nord0 transition hover:bg-green/85 disabled:cursor-not-allowed disabled:opacity-50">
+      <button disabled={!canSubmit || submitting} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-green px-4 py-3.5 font-semibold text-nord0 transition hover:bg-green/85 disabled:cursor-not-allowed disabled:opacity-50">
         <Plus className="h-4 w-4" />
         {submitting ? 'Logging...' : 'Log meal'}
       </button>

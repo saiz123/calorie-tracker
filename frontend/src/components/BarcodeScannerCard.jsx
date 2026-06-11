@@ -99,11 +99,11 @@ export function BarcodeScannerCard({ onLookup }) {
   return (
     <div className="space-y-4">
       <div className="overflow-hidden rounded-3xl border border-dashed border-line bg-ink/50">
-        <video ref={videoRef} className="min-h-48 w-full bg-ink object-cover" muted playsInline autoPlay />
+        <video ref={videoRef} className="aspect-[4/3] min-h-0 w-full bg-ink object-cover sm:min-h-48" muted playsInline autoPlay />
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={startScanner} className="flex-1 rounded-2xl bg-frost2 px-4 py-3 font-semibold text-nord6">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+        <button type="button" onClick={startScanner} className="col-span-2 rounded-2xl bg-frost2 px-4 py-3 font-semibold text-nord6 sm:flex-1">
           <span className="inline-flex items-center gap-2"><ScanLine className="h-4 w-4" /> {isScanning ? 'Restart scan' : 'Start scan'}</span>
         </button>
         <button type="button" onClick={stopScanner} className="rounded-2xl border border-line px-4 py-3 text-nord6">
@@ -119,7 +119,7 @@ export function BarcodeScannerCard({ onLookup }) {
           <Camera className="h-4 w-4" /> Camera source
         </label>
         <select
-          className="w-full rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6"
+          className="w-full min-w-0 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-base text-nord6"
           value={selectedDeviceId}
           onChange={(e) => setSelectedDeviceId(e.target.value)}
         >
@@ -134,8 +134,8 @@ export function BarcodeScannerCard({ onLookup }) {
 
       <p className="text-sm text-nord4/65">{status}</p>
       <form className="flex gap-2" onSubmit={submitManual}>
-        <input className="flex-1 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-nord6 placeholder:text-nord4/50" placeholder="Enter barcode manually" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} />
-        <button className="rounded-2xl bg-panel-3 px-4 py-3 text-nord6">Find</button>
+        <input className="min-w-0 flex-1 rounded-2xl border border-line bg-ink/70 px-4 py-3 text-base text-nord6 placeholder:text-nord4/50" inputMode="numeric" placeholder="Enter barcode manually" value={manualBarcode} onChange={(e) => setManualBarcode(e.target.value)} />
+        <button className="shrink-0 rounded-2xl bg-panel-3 px-4 py-3 text-nord6">Find</button>
       </form>
     </div>
   );

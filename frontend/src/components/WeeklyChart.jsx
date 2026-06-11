@@ -37,9 +37,9 @@ export function WeeklyChart({ data, calorieGoal, selectedDate }) {
   const week = buildWeek(data || [], selectedDate);
 
   return (
-    <div className="h-72 w-full">
+    <div className="h-56 w-full sm:h-72">
       <ResponsiveContainer>
-        <AreaChart data={week} margin={{ top: 10, right: 10, bottom: 0, left: -10 }}>
+        <AreaChart data={week} margin={{ top: 10, right: 6, bottom: 0, left: -26 }}>
           <defs>
             <linearGradient id="calories" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#88c0d0" stopOpacity={0.82} />
