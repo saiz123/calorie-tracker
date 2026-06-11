@@ -1,0 +1,30 @@
+# Node / builds
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+frontend/dist/
+backend/dist/
+dist/
+build/
+
+# Local config / secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Runtime data
+backend/data/*.db
+backend/data/*.sqlite*
+data/*.db
+data/*.sqlite*
+*.log
+*.pid
+
+# Python/cache/editor
+__pycache__/
+*.py[cod]
+.cache/
+.DS_Store
+.vscode/
+.idea/

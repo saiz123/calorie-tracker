@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+
+  /* GitHub Dark default palette */
+  --github-canvas-default: #0d1117;
+  --github-canvas-subtle: #161b22;
+  --github-canvas-inset: #010409;
+  --github-border-default: #30363d;
+  --github-border-muted: #21262d;
+  --github-fg-default: #c9d1d9;
+  --github-fg-muted: #8b949e;
+  --github-fg-subtle: #6e7681;
+  --github-fg-on-emphasis: #ffffff;
+  --github-accent-fg: #58a6ff;
+  --github-accent-emphasis: #1f6feb;
+  --github-success-fg: #3fb950;
+  --github-attention-fg: #d29922;
+  --github-danger-fg: #f85149;
+  --github-done-fg: #a371f7;
+  --github-sponsors-fg: #db61a2;
+  --github-shadow: 0 18px 55px rgba(1, 4, 9, 0.45);
+
+  /* Shared app aliases used across Sai's personal projects. */
+  --bg: var(--github-canvas-default);
+  --bg2: var(--github-canvas-subtle);
+  --panel: var(--github-canvas-subtle);
+  --panel2: #21262d;
+  --panel3: #30363d;
+  --line: var(--github-border-default);
+  --line2: #484f58;
+  --text: var(--github-fg-default);
+  --muted: var(--github-fg-muted);
+  --dim: var(--github-fg-subtle);
+  --accent: var(--github-accent-fg);
+  --blue: var(--github-accent-fg);
+  --violet: var(--github-accent-fg);
+  --violet2: var(--github-accent-emphasis);
+  --green: var(--github-success-fg);
+  --emerald: var(--github-success-fg);
+  --orange: var(--github-attention-fg);
+  --amber: var(--github-attention-fg);
+  --red: var(--github-danger-fg);
+  --purple: var(--github-done-fg);
+  --soft: #21262d;
+  --shadow: var(--github-shadow);
+  --r: 14px;
+  --r2: 22px;
+
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% -10%, rgba(88, 166, 255, 0.12), transparent 28%),
+    radial-gradient(circle at 86% 0%, rgba(163, 113, 247, 0.10), transparent 26%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 56%, var(--bg) 100%);
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% -10%, rgba(88, 166, 255, 0.12), transparent 28%),
+    radial-gradient(circle at 86% 0%, rgba(163, 113, 247, 0.10), transparent 26%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 56%, var(--bg) 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+*::selection {
+  background: rgba(88, 166, 255, 0.35);
+  color: var(--github-fg-on-emphasis);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: #79c0ff;
+}
+
+input,
+select,
+textarea {
+  color: var(--text);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(139, 148, 158, 0.82);
+}
+
+select option {
+  background: var(--panel3);
+  color: var(--text);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(88, 166, 255, 0.95);
+  outline-offset: 2px;
+}
