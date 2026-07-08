@@ -59,6 +59,40 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_daily_entries_date ON daily_entries(entry_date);
   CREATE INDEX IF NOT EXISTS idx_daily_entries_meal ON daily_entries(meal_type);
   CREATE INDEX IF NOT EXISTS idx_foods_name ON foods(name);
+
+  CREATE TABLE IF NOT EXISTS health_daily_metrics (
+    metric_date TEXT PRIMARY KEY,
+    steps INTEGER NOT NULL DEFAULT 0,
+    active_calories REAL NOT NULL DEFAULT 0,
+    total_calories REAL,
+    sleep_minutes INTEGER NOT NULL DEFAULT 0,
+    avg_heart_rate REAL,
+    resting_heart_rate REAL,
+    workout_minutes INTEGER NOT NULL DEFAULT 0,
+    workout_count INTEGER NOT NULL DEFAULT 0,
+    source TEXT NOT NULL DEFAULT 'apple_health_shortcut',
+    synced_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS health_workouts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    external_id TEXT UNIQUE,
+    workout_date TEXT NOT NULL,
+    started_at TEXT,
+    ended_at TEXT,
+    workout_type TEXT,
+    calories REAL,
+    distance_meters REAL,
+    duration_minutes REAL,
+    source TEXT NOT NULL DEFAULT 'apple_health_shortcut',
+    synced_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_health_workouts_date ON health_workouts(workout_date);
 `);
 
 db.prepare(`

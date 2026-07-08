@@ -50,3 +50,27 @@ export const dateQueryValidation = [
 export const deleteEntryValidation = [
   param('id').isInt({ min: 1 })
 ];
+
+export const healthSyncValidation = [
+  body('metric_date').isISO8601({ strict: true }),
+  body('steps').optional({ nullable: true }).isInt({ min: 0, max: 200000 }),
+  body('active_calories').optional({ nullable: true }).isFloat({ min: 0, max: 20000 }),
+  body('total_calories').optional({ nullable: true }).isFloat({ min: 0, max: 30000 }),
+  body('sleep_minutes').optional({ nullable: true }).isInt({ min: 0, max: 1440 }),
+  body('avg_heart_rate').optional({ nullable: true }).isFloat({ min: 20, max: 250 }),
+  body('resting_heart_rate').optional({ nullable: true }).isFloat({ min: 20, max: 250 }),
+  body('workout_minutes').optional({ nullable: true }).isInt({ min: 0, max: 1440 }),
+  body('workout_count').optional({ nullable: true }).isInt({ min: 0, max: 100 }),
+  body('source').optional({ nullable: true }).isString().trim().isLength({ min: 1, max: 80 }),
+  body('workouts').optional({ nullable: true }).isArray({ max: 50 }),
+  body('workouts.*.external_id').optional({ nullable: true }).isString().trim().isLength({ max: 160 }),
+  body('workouts.*.workout_date').optional({ nullable: true }).isISO8601({ strict: true }),
+  body('workouts.*.started_at').optional({ nullable: true }).isISO8601(),
+  body('workouts.*.ended_at').optional({ nullable: true }).isISO8601(),
+  body('workouts.*.workout_type').optional({ nullable: true }).isString().trim().isLength({ max: 80 }),
+  body('workouts.*.type').optional({ nullable: true }).isString().trim().isLength({ max: 80 }),
+  body('workouts.*.calories').optional({ nullable: true }).isFloat({ min: 0, max: 20000 }),
+  body('workouts.*.distance_meters').optional({ nullable: true }).isFloat({ min: 0, max: 1000000 }),
+  body('workouts.*.duration_minutes').optional({ nullable: true }).isFloat({ min: 0, max: 1440 }),
+  body('workouts.*.source').optional({ nullable: true }).isString().trim().isLength({ max: 80 })
+];

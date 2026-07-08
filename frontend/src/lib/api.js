@@ -43,6 +43,8 @@ async function request(path, options = {}) {
 export const api = {
   login: (payload) => request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   getDashboard: (date) => request(`/dashboard?date=${date}`),
+  getHealthMetrics: (date) => request(`/health-metrics?date=${date}`),
+  syncHealthMetrics: (payload) => request('/health-sync', { method: 'POST', body: JSON.stringify(payload) }),
   getSettings: () => request('/settings'),
   updateSettings: (payload) => request('/settings', { method: 'PUT', body: JSON.stringify(payload) }),
   getFoods: (search = '') => request(`/foods?search=${encodeURIComponent(search)}`),

@@ -53,3 +53,12 @@ export function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
 }
+
+export function requireHealthSyncAuth(req, res, next) {
+  const syncToken = req.get('x-health-sync-token') || req.query.token;
+  if (config.healthSyncToken && syncToken === config.healthSyncToken) {
+    return next();
+  }
+
+  return requireAuth(req, res, next);
+}

@@ -10,6 +10,7 @@ import { BarcodeScannerCard } from '../components/BarcodeScannerCard';
 import { MealSection } from '../components/MealSection';
 import { WeeklyChart } from '../components/WeeklyChart';
 import { SettingsSheet } from '../components/SettingsSheet';
+import { HealthSummaryCard } from '../components/HealthSummaryCard';
 
 const mealTitle = {
   breakfast: 'Breakfast',
@@ -142,6 +143,10 @@ export function DashboardPage() {
           </div>
 
           <div className="min-w-0 space-y-4 sm:space-y-6">
+            <Card>
+              <HealthSummaryCard health={data.health} weekly={data.healthWeekly || []} />
+            </Card>
+
             <Card>
               <h2 className="mb-3 text-xl font-semibold sm:mb-4">Barcode scanner</h2>
               <BarcodeScannerCard onLookup={handleBarcodeLookup} />

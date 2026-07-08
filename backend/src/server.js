@@ -2,10 +2,10 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
-import { validationResult } from 'express-validator';
+import { validationResult, query } from 'express-validator';
 import { addDays, formatISO, startOfWeek } from 'date-fns';
 import { config } from './config.js';
-import { createToken, loginLimiter, requireAuth, verifyPassword } from './auth.js';
+import { createToken, loginLimiter, requireAuth, requireHealthSyncAuth, verifyPassword } from './auth.js';
 import { lookupBarcode } from './openfoodfacts.js';
 import {
   createOrUpdateFood,
@@ -15,9 +15,12 @@ import {
   getRecentHistory,
   getSettings,
   getWeeklySummary,
+  getHealthMetricsForDate,
+  getHealthWeeklySummary,
   listFoods,
   logEntry,
   updateSettings,
+  upsertHealthMetrics,
   getFoodByBarcode
 } from './repository.js';
 import {
@@ -26,6 +29,7 @@ import {
   deleteEntryValidation,
   entryValidation,
   foodValidation,
+  healthSyncValidation,
   loginValidation,
   settingsValidation
 } from './validation.js';
@@ -64,10 +68,28 @@ app.post('/api/auth/login', loginLimiter, loginValidation, handleValidation, asy
   return res.json({ token: createToken() });
 });
 
+app.post('/api/health-sync', requireHealthSyncAuth, healthSyncValidation, handleValidation, (req, res) => {
+  res.status(201).json(upsertHealthMetrics(req.body));
+});
+
 app.use('/api', requireAuth);
 
 app.get('/api/settings', (_req, res) => {
   res.json(getSettings());
+});
+
+app.get('/api/health-metrics', dateQueryValidation, handleValidation, (req, res) => {
+  const date = req.query.date || todayIso();
+  res.json(getHealthMetricsForDate(date));
+});
+
+app.get('/api/health-metrics/weekly', [
+  ...dateQueryValidation,
+  query('start').optional().isISO8601({ strict: true })
+], handleValidation, (req, res) => {
+  const start = req.query.start || formatISO(startOfWeek(new Date(req.query.date || todayIso()), { weekStartsOn: 1 }), { representation: 'date' });
+  const end = formatISO(addDays(new Date(start), 6), { representation: 'date' });
+  res.json(getHealthWeeklySummary(start, end));
 });
 
 app.put('/api/settings', settingsValidation, handleValidation, (req, res) => {
@@ -79,13 +101,17 @@ app.get('/api/dashboard', dateQueryValidation, handleValidation, (req, res) => {
   const day = getEntriesForDate(date);
   const weekStart = startOfWeek(new Date(date), { weekStartsOn: 1 });
   const weekEnd = addDays(weekStart, 6);
-  const weekly = getWeeklySummary(formatISO(weekStart, { representation: 'date' }), formatISO(weekEnd, { representation: 'date' }));
+  const weekStartIso = formatISO(weekStart, { representation: 'date' });
+  const weekEndIso = formatISO(weekEnd, { representation: 'date' });
+  const weekly = getWeeklySummary(weekStartIso, weekEndIso);
 
   res.json({
     date,
     settings: getSettings(),
     day,
     weekly,
+    health: getHealthMetricsForDate(date),
+    healthWeekly: getHealthWeeklySummary(weekStartIso, weekEndIso),
     frequentFoods: getFrequentFoods(),
     history: getRecentHistory()
   });

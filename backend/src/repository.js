@@ -168,3 +168,127 @@ export function getRecentHistory() {
     fat: Number(row.fat)
   }));
 }
+
+function mapHealthDaily(row) {
+  if (!row) return null;
+  return {
+    ...row,
+    steps: Number(row.steps || 0),
+    active_calories: Number(row.active_calories || 0),
+    total_calories: row.total_calories === null || row.total_calories === undefined ? null : Number(row.total_calories),
+    sleep_minutes: Number(row.sleep_minutes || 0),
+    avg_heart_rate: row.avg_heart_rate === null || row.avg_heart_rate === undefined ? null : Number(row.avg_heart_rate),
+    resting_heart_rate: row.resting_heart_rate === null || row.resting_heart_rate === undefined ? null : Number(row.resting_heart_rate),
+    workout_minutes: Number(row.workout_minutes || 0),
+    workout_count: Number(row.workout_count || 0)
+  };
+}
+
+function mapWorkout(row) {
+  if (!row) return null;
+  return {
+    ...row,
+    calories: row.calories === null || row.calories === undefined ? null : Number(row.calories),
+    distance_meters: row.distance_meters === null || row.distance_meters === undefined ? null : Number(row.distance_meters),
+    duration_minutes: row.duration_minutes === null || row.duration_minutes === undefined ? null : Number(row.duration_minutes)
+  };
+}
+
+export function getHealthMetricsForDate(metricDate) {
+  const daily = mapHealthDaily(db.prepare('SELECT * FROM health_daily_metrics WHERE metric_date = ?').get(metricDate));
+  const workouts = db.prepare(`
+    SELECT * FROM health_workouts
+    WHERE workout_date = ?
+    ORDER BY COALESCE(started_at, created_at) DESC
+  `).all(metricDate).map(mapWorkout);
+
+  return { daily, workouts };
+}
+
+export function getHealthWeeklySummary(startDate, endDate) {
+  const rows = db.prepare(`
+    SELECT * FROM health_daily_metrics
+    WHERE metric_date BETWEEN ? AND ?
+    ORDER BY metric_date ASC
+  `).all(startDate, endDate);
+
+  return rows.map(mapHealthDaily);
+}
+
+export function upsertHealthMetrics(input) {
+  const daily = {
+    metric_date: input.metric_date,
+    steps: Math.round(Number(input.steps || 0)),
+    active_calories: Number(input.active_calories || 0),
+    total_calories: input.total_calories === null || input.total_calories === undefined ? null : Number(input.total_calories),
+    sleep_minutes: Math.round(Number(input.sleep_minutes || 0)),
+    avg_heart_rate: input.avg_heart_rate === null || input.avg_heart_rate === undefined ? null : Number(input.avg_heart_rate),
+    resting_heart_rate: input.resting_heart_rate === null || input.resting_heart_rate === undefined ? null : Number(input.resting_heart_rate),
+    workout_minutes: Math.round(Number(input.workout_minutes || 0)),
+    workout_count: Math.round(Number(input.workout_count || 0)),
+    source: input.source || 'apple_health_shortcut'
+  };
+
+  const sync = db.transaction(() => {
+    db.prepare(`
+      INSERT INTO health_daily_metrics (
+        metric_date, steps, active_calories, total_calories, sleep_minutes,
+        avg_heart_rate, resting_heart_rate, workout_minutes, workout_count, source
+      ) VALUES (
+        @metric_date, @steps, @active_calories, @total_calories, @sleep_minutes,
+        @avg_heart_rate, @resting_heart_rate, @workout_minutes, @workout_count, @source
+      )
+      ON CONFLICT(metric_date) DO UPDATE SET
+        steps = excluded.steps,
+        active_calories = excluded.active_calories,
+        total_calories = excluded.total_calories,
+        sleep_minutes = excluded.sleep_minutes,
+        avg_heart_rate = excluded.avg_heart_rate,
+        resting_heart_rate = excluded.resting_heart_rate,
+        workout_minutes = excluded.workout_minutes,
+        workout_count = excluded.workout_count,
+        source = excluded.source,
+        synced_at = CURRENT_TIMESTAMP,
+        updated_at = CURRENT_TIMESTAMP
+    `).run(daily);
+
+    const workouts = Array.isArray(input.workouts) ? input.workouts : [];
+    for (const [index, workout] of workouts.entries()) {
+      const started = workout.started_at || null;
+      const externalId = workout.external_id || `${daily.metric_date}-${started || 'workout'}-${index}`;
+      db.prepare(`
+        INSERT INTO health_workouts (
+          external_id, workout_date, started_at, ended_at, workout_type,
+          calories, distance_meters, duration_minutes, source
+        ) VALUES (
+          @external_id, @workout_date, @started_at, @ended_at, @workout_type,
+          @calories, @distance_meters, @duration_minutes, @source
+        )
+        ON CONFLICT(external_id) DO UPDATE SET
+          workout_date = excluded.workout_date,
+          started_at = excluded.started_at,
+          ended_at = excluded.ended_at,
+          workout_type = excluded.workout_type,
+          calories = excluded.calories,
+          distance_meters = excluded.distance_meters,
+          duration_minutes = excluded.duration_minutes,
+          source = excluded.source,
+          synced_at = CURRENT_TIMESTAMP,
+          updated_at = CURRENT_TIMESTAMP
+      `).run({
+        external_id: externalId,
+        workout_date: workout.workout_date || daily.metric_date,
+        started_at: started,
+        ended_at: workout.ended_at || null,
+        workout_type: workout.workout_type || workout.type || 'Workout',
+        calories: workout.calories === null || workout.calories === undefined ? null : Number(workout.calories),
+        distance_meters: workout.distance_meters === null || workout.distance_meters === undefined ? null : Number(workout.distance_meters),
+        duration_minutes: workout.duration_minutes === null || workout.duration_minutes === undefined ? null : Number(workout.duration_minutes),
+        source: workout.source || daily.source
+      });
+    }
+  });
+
+  sync();
+  return getHealthMetricsForDate(daily.metric_date);
+}
